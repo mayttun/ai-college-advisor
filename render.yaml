@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ai-trip-planner-backend
+    name: ai-college-advisor
     env: python
     plan: free
     rootDir: backend
@@ -22,10 +22,6 @@ services:
         value: 3.11.9
       - key: OPENAI_API_KEY
         sync: false
-      - key: OPENROUTER_API_KEY
-        sync: false
-      - key: OPENROUTER_MODEL
-        value: openai/gpt-4o-mini
       - key: LANGSMITH_API_KEY
         sync: false
       - key: LANGSMITH_PROJECT
