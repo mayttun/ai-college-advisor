@@ -1,0 +1,36 @@
+{
+  "school_id": "demo-high-001",
+  "school_name": "Demo High School",
+  "state": "CA",
+  "max_courses_per_semester": 7,
+  "courses": [
+    {"name": "Algebra I", "level": "Regular", "prerequisites": [], "terms_offered": ["Fall", "Spring"]},
+    {"name": "Geometry", "level": "Regular", "prerequisites": ["Algebra I"], "terms_offered": ["Fall", "Spring"]},
+    {"name": "Algebra II", "level": "Regular", "prerequisites": ["Geometry"], "terms_offered": ["Fall", "Spring"]},
+    {"name": "Pre-Calculus", "level": "Honors", "prerequisites": ["Algebra II"], "terms_offered": ["Fall", "Spring"]},
+    {"name": "AP Calculus AB", "level": "AP", "prerequisites": ["Pre-Calculus"], "terms_offered": ["Fall", "Spring"]},
+    {"name": "AP Calculus BC", "level": "AP", "prerequisites": ["AP Calculus AB"], "terms_offered": ["Spring"]},
+    {"name": "AP Computer Science A", "level": "AP", "prerequisites": ["Algebra II"], "terms_offered": ["Fall"]},
+    {"name": "AP Biology", "level": "AP", "prerequisites": ["Biology"], "terms_offered": ["Spring"]},
+    {"name": "AP Chemistry", "level": "AP", "prerequisites": ["Chemistry"], "terms_offered": ["Fall"]},
+    {"name": "AP English Language", "level": "AP", "prerequisites": [], "terms_offered": ["Fall", "Spring"]},
+    {"name": "AP Statistics", "level": "AP", "prerequisites": ["Algebra II"], "terms_offered": ["Spring"]},
+    {"name": "Biology", "level": "Regular", "prerequisites": [], "terms_offered": ["Fall", "Spring"]},
+    {"name": "Chemistry", "level": "Regular", "prerequisites": ["Biology"], "terms_offered": ["Fall", "Spring"]},
+    {"name": "English 9", "level": "Regular", "prerequisites": [], "terms_offered": ["Fall", "Spring"]},
+    {"name": "World History", "level": "Regular", "prerequisites": [], "terms_offered": ["Fall", "Spring"]}
+  ],
+  "activities": [
+    {"name": "Robotics Club", "category": "STEM"},
+    {"name": "DECA", "category": "Business"},
+    {"name": "Science Olympiad", "category": "STEM"},
+    {"name": "Model UN", "category": "Leadership"},
+    {"name": "Hospital Volunteering", "category": "Service"},
+    {"name": "Coding Club", "category": "STEM"},
+    {"name": "Drama Club", "category": "Arts"}
+  ],
+  "graduation": {
+    "min_total_credits": 220,
+    "required_subjects": ["English", "Math", "Science", "Social Studies"]
+  }
+}

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        .chip-input { position: absolute; opacity: 0; width: 0; height: 0; }
+        .chip-label:has(+ .chip-input:checked),
+        .chip-label.chip-selected {
+            background-color: #3B82F6;
+            color: white;
+            border-color: #3B82F6;
+        }
+        .chip-label:hover {
+            border-color: #475569;
+            background-color: #334155;
+        }
+        select option { background-color: #1e293b; color: #f1f5f9; }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .skeleton-pulse { animation: pulse-soft 1.5s ease-in-out infinite; }
+        .semester-tab {
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #94a3b8;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .semester-tab:hover { color: #e2e8f0; }
+        .semester-tab.active {
+            color: #fff;
+            border-bottom-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 font-sans text-slate-300 antialiased">
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+
+        <!-- Hero -->
+        <header class="mb-10 text-center lg:mb-12">
+            <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-blue-400">College Planner</p>
+            <h1 class="mb-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Plan your four years with confidence
+            </h1>
+            <p class="mx-auto max-w-2xl text-base text-slate-400 sm:text-lg">
+                Get a personalized roadmap for courses, activities, and milestones tailored to your major and goals.
+            </p>
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <span class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 ring-1 ring-slate-700/80 shadow-sm">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-500/20 text-blue-400">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    </span>
+                    Course path
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 ring-1 ring-slate-700/80 shadow-sm">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-violet-500/20 text-violet-400">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </span>
+                    Activities
+                </span>
+                <span class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-slate-200 ring-1 ring-slate-700/80 shadow-sm">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/20 text-amber-400">
+                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    </span>
+                    Milestones
+                </span>
+            </div>
+        </header>
+
+        <!-- Main layout -->
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-5 lg:gap-10">
+
+            <!-- Form panel -->
+            <div class="lg:col-span-2">
+                <div class="sticky top-8 rounded-xl bg-slate-900 p-6 shadow-sm ring-1 ring-slate-800 sm:p-8">
+                    <h2 class="mb-1 text-xl font-semibold text-white">Build your roadmap</h2>
+                    <p class="mb-6 text-sm text-slate-400">Tell us about you — we'll map out your path through senior year.</p>
+
+                    <form id="roadmap-form" class="space-y-5">
+                        <div>
+                            <label for="grade_level" class="mb-2 block text-sm font-medium text-slate-300">Current grade</label>
+                            <select id="grade_level" name="grade_level" required
+                                class="h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                <option value="">Select your grade</option>
+                                <option value="9">9th grade</option>
+                                <option value="10">10th grade</option>
+                                <option value="11">11th grade</option>
+                                <option value="12">12th grade</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="intended_major" class="mb-2 block text-sm font-medium text-slate-300">Intended major</label>
+                            <select id="intended_major" name="intended_major" required
+                                class="h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                <option value="">Select your major</option>
+                                <option value="Undecided">Undecided</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Electrical Engineering">Electrical Engineering</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Pre-Med">Pre-Med</option>
+                                <option value="Biology">Biology</option>
+                                <option value="Chemistry">Chemistry</option>
+                                <option value="Nursing">Nursing</option>
+                                <option value="Business">Business</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Economics">Economics</option>
+                                <option value="Psychology">Psychology</option>
+                                <option value="Political Science">Political Science</option>
+                                <option value="International Relations">International Relations</option>
+                                <option value="History">History</option>
+                                <option value="English Literature">English Literature</option>
+                                <option value="Communications">Communications</option>
+                                <option value="Environmental Science">Environmental Science</option>
+                                <option value="Architecture">Architecture</option>
+                                <option value="Visual Arts">Visual Arts</option>
+                                <option value="Music Performance">Music Performance</option>
+                                <option value="Theater">Theater</option>
+                                <option value="Film Studies">Film Studies</option>
+                                <option value="__other__">Other (specify below)</option>
+                            </select>
+                            <input type="text" id="custom_major" placeholder="Enter your major"
+                                class="mt-2 hidden h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-slate-300">Academic interests</label>
+                            <div class="flex flex-wrap gap-2" id="academic-chips">
+                                <!-- chips injected by JS -->
+                            </div>
+                            <input type="text" id="custom_academic" placeholder="Other interests (comma-separated)"
+                                class="mt-2 h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-slate-300">Extracurricular interests</label>
+                            <div class="flex flex-wrap gap-2" id="extracurricular-chips">
+                                <!-- chips injected by JS -->
+                            </div>
+                            <input type="text" id="custom_extracurricular" placeholder="Other activities (comma-separated)"
+                                class="mt-2 h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+
+                        <details class="group rounded-lg border border-slate-700 bg-slate-800/50">
+                            <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-slate-300 select-none">
+                                Add details <span class="font-normal text-slate-500">(optional)</span>
+                            </summary>
+                            <div class="space-y-4 border-t border-slate-700 px-4 pb-4 pt-4">
+                                <div>
+                                    <label for="current_gpa" class="mb-2 block text-sm font-medium text-slate-300">Current GPA</label>
+                                    <input type="number" id="current_gpa" name="current_gpa" step="0.1" min="0" max="4.0" placeholder="3.5"
+                                        class="h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                </div>
+                                <div>
+                                    <label for="target_college_tier" class="mb-2 block text-sm font-medium text-slate-300">Target college tier</label>
+                                    <select id="target_college_tier" name="target_college_tier"
+                                        class="h-11 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm text-slate-100 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                        <option value="">Not sure yet</option>
+                                        <option value="Reach">Reach schools</option>
+                                        <option value="Match">Match schools</option>
+                                        <option value="Safety">Safety schools</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </details>
+
+                        <button type="submit" id="submit-btn"
+                            class="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-60">
+                            <span id="submit-text">Generate my 4-year roadmap</span>
+                            <svg id="submit-spinner" class="hidden h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Results panel -->
+            <div class="lg:col-span-3">
+                <div id="loading-state" class="hidden">
+                    <p class="mb-4 text-sm font-medium text-slate-400">Building your roadmap...</p>
+                    <div id="loading-skeleton" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+                </div>
+
+                <div id="results" class="hidden">
+                    <div id="roadmap-content"></div>
+                </div>
+
+                <div id="empty-state" class="rounded-xl bg-slate-900 p-8 shadow-sm ring-1 ring-slate-800 sm:p-10">
+                    <div class="mb-8 flex justify-center">
+                        <div class="relative h-24 w-24">
+                            <div class="absolute inset-0 rounded-full bg-blue-500/10"></div>
+                            <div class="absolute inset-3 rounded-full bg-slate-800 ring-2 ring-blue-500/30"></div>
+                            <svg class="absolute inset-0 m-auto h-10 w-10 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824 2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h3 class="mb-2 text-center text-xl font-semibold text-white">Your plan starts here</h3>
+                    <p class="mx-auto mb-8 max-w-md text-center text-sm text-slate-400">
+                        Whether you're in 9th grade or applying next year, we'll help you see the path ahead — courses, clubs, and goals semester by semester.
+                    </p>
+                    <div id="grade-preview" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-sm text-slate-500">
+            <p>College Planner · FastAPI + LangGraph</p>
+        </footer>
+    </div>
+
+    <script>
+        const ACADEMIC_OPTIONS = ['Mathematics', 'Science', 'English/Literature', 'History', 'Foreign Languages', 'Arts'];
+        const EXTRACURRICULAR_OPTIONS = ['STEM', 'Sports', 'Arts', 'Leadership', 'Community Service', 'Music'];
+
+        const GRADE_ACCENTS = {
+            9: { bar: 'bg-blue-500', light: 'bg-blue-50', text: 'text-blue-700' },
+            10: { bar: 'bg-indigo-500', light: 'bg-indigo-50', text: 'text-indigo-700' },
+            11: { bar: 'bg-violet-500', light: 'bg-violet-50', text: 'text-violet-700' },
+            12: { bar: 'bg-emerald-500', light: 'bg-emerald-50', text: 'text-emerald-700' },
+        };
+
+        let lastSubmittedProfile = {};
+
+        function getSubsequentGrades(startGrade) {
+            const g = parseInt(startGrade, 10);
+            if (!g || g < 9 || g > 12) return [9, 10, 11, 12];
+            return Array.from({ length: 13 - g }, (_, i) => g + i);
+        }
+
+        function renderGradePreviewGrades(grades) {
+            const container = document.getElementById('grade-preview');
+            const cols = grades.length <= 2 ? 2 : grades.length <= 3 ? 3 : 4;
+            container.className = `grid grid-cols-2 gap-3 sm:grid-cols-${cols}`;
+            container.innerHTML = grades.map(g => `
+                <div class="rounded-lg border border-dashed border-slate-700 bg-slate-800/50 p-4 text-center">
+                    <p class="text-xs font-medium text-slate-500">Grade ${g}</p>
+                    <div class="mt-2 h-2 rounded bg-slate-700"></div>
+                    <div class="mt-1 h-2 w-3/4 mx-auto rounded bg-slate-700/60"></div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            if (str == null) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function initChips(containerId, options, inputName) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = options.map((value, i) => {
+                const id = `${inputName}-${i}`;
+                return `
+                    <label for="${id}" class="chip-label cursor-pointer rounded-full border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-300 transition">
+                        ${escapeHtml(value)}
+                    </label>
+                    <input type="checkbox" class="chip-input" id="${id}" name="${inputName}" value="${escapeHtml(value)}">
+                `;
+            }).join('');
+
+            container.querySelectorAll('.chip-input').forEach(input => {
+                input.addEventListener('change', () => {
+                    input.previousElementSibling?.classList.toggle('chip-selected', input.checked);
+                });
+            });
+        }
+
+        function getChipValues(inputName) {
+            return Array.from(document.querySelectorAll(`input[name="${inputName}"]:checked`)).map(cb => cb.value);
+        }
+
+        function parseCustomList(value) {
+            if (!value.trim()) return [];
+            return value.split(',').map(s => s.trim()).filter(Boolean);
+        }
+
+        function getIntendedMajor() {
+            const select = document.getElementById('intended_major');
+            const value = select.value;
+            if (value === '__other__') {
+                return document.getElementById('custom_major').value.trim();
+            }
+            return value;
+        }
+
+        function showPanel(panelId) {
+            ['empty-state', 'loading-state', 'results'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== panelId);
+            });
+        }
+
+        function showLoadingSkeleton() {
+            const container = document.getElementById('loading-skeleton');
+            const grades = getSubsequentGrades(
+                document.getElementById('grade_level').value || lastSubmittedProfile.grade_level || 9
+            );
+            const cols = grades.length <= 2 ? 2 : grades.length <= 3 ? 3 : 4;
+            container.className = `grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-${cols}`;
+            container.innerHTML = grades.map(g => `
+                <div class="skeleton-pulse rounded-xl bg-slate-900 p-4 ring-1 ring-slate-800">
+                    <div class="mb-4 h-5 w-20 rounded bg-slate-700"></div>
+                    <div class="mb-2 h-3 w-full rounded bg-slate-800"></div>
+                    <div class="mb-2 h-3 w-4/5 rounded bg-slate-800"></div>
+                    <div class="mt-4 h-16 rounded-lg bg-slate-800"></div>
+                    <div class="mt-2 h-16 rounded-lg bg-slate-800"></div>
+                </div>
+            `).join('');
+            showPanel('loading-state');
+        }
+
+        function levelBadgeClass(level) {
+            const l = (level || '').toLowerCase();
+            if (l.includes('ap')) return 'bg-blue-500/20 text-blue-300';
+            if (l.includes('honor') || l.includes('ib')) return 'bg-indigo-500/20 text-indigo-300';
+            return 'bg-slate-700 text-slate-400';
+        }
+
+        function renderCourseCard(course) {
+            const name = typeof course === 'string' ? course : (course.name || 'Course');
+            const level = typeof course === 'object' ? (course.level || 'Regular') : 'Regular';
+            return `
+                <div class="rounded-lg border border-slate-700 bg-slate-800 p-3">
+                    <p class="text-sm font-medium text-slate-100">${escapeHtml(name)}</p>
+                    <span class="mt-1.5 inline-block rounded-md px-2 py-0.5 text-xs font-medium ${levelBadgeClass(level)}">${escapeHtml(level)}</span>
+                </div>
+            `;
+        }
+
+        function renderActivityCard(activity) {
+            const name = typeof activity === 'string' ? activity : (activity.name || activity.title || 'Activity');
+            const category = typeof activity === 'object' ? (activity.category || activity.type || '') : '';
+            return `
+                <div class="rounded-lg border border-violet-500/30 bg-violet-500/10 p-3">
+                    <p class="text-sm font-medium text-slate-100">${escapeHtml(name)}</p>
+                    ${category ? `<span class="mt-1 inline-block text-xs text-violet-400">${escapeHtml(category)}</span>` : ''}
+                </div>
+            `;
+        }
+
+        function renderTestCard(test) {
+            const name = test.test_name || test.name || 'Test';
+            const date = test.recommended_date || test.date || '';
+            return `
+                <div class="rounded-lg border border-slate-700 bg-slate-800/80 p-3">
+                    <p class="text-sm font-medium text-slate-100">${escapeHtml(name)}</p>
+                    ${date ? `<p class="mt-0.5 text-xs text-slate-500">${escapeHtml(date)}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function renderSemesterPanelContent(semester) {
+            const courses = semester.courses || [];
+            const activities = semester.extracurriculars || semester.activities || [];
+            const testing = semester.testing || [];
+
+            return `
+                <div class="rounded-lg bg-slate-800/60 p-4 ring-1 ring-slate-700/80">
+                    <div class="mb-3">
+                        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-blue-400">Courses</p>
+                        <div class="space-y-2">
+                            ${courses.length ? courses.map(renderCourseCard).join('') : '<p class="text-sm text-slate-500">None planned</p>'}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-violet-400">Activities</p>
+                        <div class="space-y-2">
+                            ${activities.length ? activities.map(renderActivityCard).join('') : '<p class="text-sm text-slate-500">None planned</p>'}
+                        </div>
+                    </div>
+                    ${testing.length ? `
+                        <div>
+                            <p class="mb-2 text-xs font-medium uppercase tracking-wide text-slate-400">Testing</p>
+                            <div class="space-y-2">${testing.map(renderTestCard).join('')}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderSemesterTabs(grade, semesters) {
+            if (!semesters.length) {
+                return '<p class="text-sm text-slate-500">No semesters planned</p>';
+            }
+
+            const tabButtons = semesters.map((sem, i) => {
+                const label = escapeHtml(sem.semester || `Term ${i + 1}`);
+                const activeClass = i === 0 ? ' active' : '';
+                return `<button type="button" class="semester-tab${activeClass}" data-index="${i}">${label}</button>`;
+            }).join('');
+
+            const panels = semesters.map((sem, i) => {
+                const hidden = i === 0 ? '' : ' hidden';
+                return `<div class="semester-panel${hidden}" data-index="${i}">${renderSemesterPanelContent(sem)}</div>`;
+            }).join('');
+
+            return `
+                <div class="semester-tabs" data-grade="${grade}">
+                    <div class="mb-3 flex flex-wrap gap-1 border-b border-slate-700">${tabButtons}</div>
+                    ${panels}
+                </div>
+            `;
+        }
+
+        function renderGradeCard(year) {
+            const accent = GRADE_ACCENTS[year.grade] || GRADE_ACCENTS[9];
+            const milestones = year.key_milestones || [];
+            const semesters = year.semesters || [];
+
+            return `
+                <article class="flex flex-col overflow-hidden rounded-xl bg-slate-900 shadow-sm ring-1 ring-slate-800">
+                    <div class="${accent.bar} px-4 py-3">
+                        <h3 class="text-lg font-bold text-white">Grade ${year.grade}</h3>
+                    </div>
+                    <div class="flex flex-1 flex-col gap-4 p-4">
+                        ${milestones.length ? `
+                            <div class="border-l-4 border-amber-500 pl-3">
+                                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-400">Milestones</p>
+                                <ul class="space-y-1.5 text-sm text-slate-300">
+                                    ${milestones.map(m => `<li class="flex gap-2"><span class="text-amber-500">·</span><span>${escapeHtml(typeof m === 'string' ? m : (m.milestone || m.description || JSON.stringify(m)))}</span></li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                        ${renderSemesterTabs(year.grade, semesters)}
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderSummaryCard(roadmap) {
+            const grade = lastSubmittedProfile.grade_level || '—';
+            const major = lastSubmittedProfile.intended_major || '—';
+            const validation = roadmap.validation;
+            let qualityBadge = '';
+
+            if (validation) {
+                if (validation.passed) {
+                    qualityBadge = '<span class="inline-flex items-center rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-medium text-emerald-400">Quality check passed</span>';
+                } else {
+                    qualityBadge = `<span class="inline-flex items-center rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-medium text-amber-400">${validation.error_count} note${validation.error_count === 1 ? '' : 's'} to review</span>`;
+                }
+            }
+
+            return `
+                <div class="mb-6 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 p-6 ring-1 ring-slate-700">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl font-semibold text-white">Your roadmap</h2>
+                            <p class="mt-1 text-sm text-slate-300">Grades ${getSubsequentGrades(grade).join(', ')} · ${escapeHtml(major)}</p>
+                            <p class="mt-1 text-xs text-slate-500">Generated ${new Date(roadmap.generated_at).toLocaleString()}</p>
+                        </div>
+                        ${qualityBadge}
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayRoadmap(roadmap) {
+            const content = document.getElementById('roadmap-content');
+            const years = roadmap.years || [];
+            content.innerHTML = renderSummaryCard(roadmap) + `
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-${Math.min(years.length, 4) || 1}">
+                    ${years.map(renderGradeCard).join('')}
+                </div>
+            `;
+        }
+
+        document.getElementById('roadmap-content').addEventListener('click', function(e) {
+            const tab = e.target.closest('.semester-tab');
+            if (!tab) return;
+
+            const group = tab.closest('.semester-tabs');
+            const index = tab.dataset.index;
+
+            group.querySelectorAll('.semester-tab').forEach(t => {
+                t.classList.toggle('active', t === tab);
+            });
+            group.querySelectorAll('.semester-panel').forEach(panel => {
+                panel.classList.toggle('hidden', panel.dataset.index !== index);
+            });
+        });
+
+        initChips('academic-chips', ACADEMIC_OPTIONS, 'academic_interests');
+        initChips('extracurricular-chips', EXTRACURRICULAR_OPTIONS, 'extracurricular_interests');
+
+        document.getElementById('grade_level').addEventListener('change', function() {
+            renderGradePreviewGrades(getSubsequentGrades(this.value));
+        });
+
+        document.getElementById('intended_major').addEventListener('change', function() {
+            const custom = document.getElementById('custom_major');
+            const isOther = this.value === '__other__';
+            custom.classList.toggle('hidden', !isOther);
+            custom.required = isOther;
+            if (!isOther) custom.value = '';
+        });
+
+        renderGradePreviewGrades(getSubsequentGrades(9));
+
+        document.getElementById('roadmap-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = new FormData(e.target);
+            const academicInterests = [
+                ...getChipValues('academic_interests'),
+                ...parseCustomList(document.getElementById('custom_academic').value),
+            ];
+            const extracurricularInterests = [
+                ...getChipValues('extracurricular_interests'),
+                ...parseCustomList(document.getElementById('custom_extracurricular').value),
+            ];
+
+            if (academicInterests.length === 0) {
+                alert('Please select at least one academic interest.');
+                return;
+            }
+            if (extracurricularInterests.length === 0) {
+                alert('Please select at least one extracurricular interest.');
+                return;
+            }
+
+            const intendedMajor = getIntendedMajor();
+            if (!intendedMajor) {
+                alert('Please select or enter your intended major.');
+                return;
+            }
+
+            const data = {
+                grade_level: parseInt(formData.get('grade_level'), 10),
+                intended_major: intendedMajor,
+                academic_interests: academicInterests,
+                extracurricular_interests: extracurricularInterests,
+                optional_data: {
+                    current_gpa: formData.get('current_gpa') ? parseFloat(formData.get('current_gpa')) : null,
+                    target_college_tier: formData.get('target_college_tier') || null,
+                },
+            };
+
+            lastSubmittedProfile = data;
+
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = document.getElementById('submit-text');
+            const spinner = document.getElementById('submit-spinner');
+            const originalText = submitText.textContent;
+            let timer = null;
+
+            try {
+                submitBtn.disabled = true;
+                spinner.classList.remove('hidden');
+                submitText.textContent = 'Generating...';
+                showLoadingSkeleton();
+
+                let seconds = 0;
+                timer = setInterval(() => {
+                    seconds++;
+                    submitText.textContent = `Generating... ${seconds}s`;
+                }, 1000);
+
+                const response = await fetch('/api/generate-roadmap', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Request failed (${response.status})`);
+                }
+
+                const result = await response.json();
+                displayRoadmap(result);
+                showPanel('results');
+
+                if (window.innerWidth < 1024) {
+                    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+                }
+            } catch (error) {
+                console.error(error);
+                alert(`Error generating roadmap: ${error.message}`);
+                showPanel('empty-state');
+            } finally {
+                if (timer) clearInterval(timer);
+                submitBtn.disabled = false;
+                spinner.classList.add('hidden');
+                submitText.textContent = originalText;
+            }
+        });
+    </script>
+</body>
+</html>

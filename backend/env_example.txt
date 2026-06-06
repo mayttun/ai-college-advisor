@@ -1,0 +1,25 @@
+# LLM Provider (choose one)
+OPENAI_API_KEY=your_openai_api_key_here
+# OR
+OPENROUTER_API_KEY=your_openrouter_api_key_here
+OPENROUTER_MODEL=openai/gpt-4o-mini
+
+# Your application specific variables
+MY_APP_API_KEY=your_app_api_key_here
+MY_APP_DATABASE_URL=your_database_url_here
+MY_APP_SECRET_KEY=your_secret_key_here
+
+# LangSmith observability (optional)
+# Create an API key at https://smith.langchain.com/settings
+LANGSMITH_API_KEY=your_langsmith_api_key_here
+LANGSMITH_PROJECT=college-advisor
+# LANGSMITH_TRACING=true  # Set automatically when LANGSMITH_API_KEY is present at startup
+# LANGSMITH_EVAL_DATASET=college-advisor-roadmaps
+# PROMPT_VERSION=v1.0
+
+# Optional: self-hosted LangSmith
+# LANGSMITH_ENDPOINT=https://your-langsmith-host/api
+
+# Optional: External service integrations
+# EXTERNAL_API_KEY=your_external_api_key_here
+# DATABASE_URL=your_database_url_here
