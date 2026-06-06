@@ -589,7 +589,16 @@
                 });
 
                 if (!response.ok) {
-                    throw new Error(`Request failed (${response.status})`);
+                    let detail = `Request failed (${response.status})`;
+                    try {
+                        const errBody = await response.json();
+                        if (errBody.detail) {
+                            detail = typeof errBody.detail === 'string'
+                                ? errBody.detail
+                                : JSON.stringify(errBody.detail);
+                        }
+                    } catch (_) { /* non-JSON error body */ }
+                    throw new Error(detail);
                 }
 
                 const result = await response.json();
